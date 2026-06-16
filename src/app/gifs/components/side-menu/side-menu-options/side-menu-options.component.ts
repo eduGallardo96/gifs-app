@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { GifsService } from 'src/app/gifs/services/gifs.service';
 
 interface MenuOption {
   icon: string;
@@ -14,7 +15,9 @@ interface MenuOption {
   styleUrls: ['./side-menu-options.component.css'],
   imports: [RouterLink, RouterLinkActive]
 })
-export class SideMenuOptionsComponent implements OnInit {
+export class SideMenuOptionsComponent {
+
+  gifService = inject(GifsService);
 
   menuOptions: MenuOption[] = [
     {
@@ -32,8 +35,5 @@ export class SideMenuOptionsComponent implements OnInit {
   ];
 
   constructor() { }
-
-  ngOnInit() {
-  }
 
 }
