@@ -12,7 +12,6 @@ interface MenuOption {
 @Component({
   selector: 'gifs-side-menu-options',
   templateUrl: './side-menu-options.component.html',
-  styleUrls: ['./side-menu-options.component.css'],
   imports: [RouterLink, RouterLinkActive]
 })
 export class SideMenuOptionsComponent {
@@ -33,7 +32,5 @@ export class SideMenuOptionsComponent {
       subLabel: 'Buscar gifs'
     }
   ];
-
-  constructor() { }
 
 }

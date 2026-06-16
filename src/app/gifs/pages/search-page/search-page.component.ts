@@ -16,8 +16,6 @@ export default class SearchPageComponent {
   onSearch(query: string): void {
     this.gifService.searchGifs(query).subscribe(resp => {
       this.gifs.set(resp);
-      console.log(this.gifService.searchHistory());
-      console.log(this.gifService.searchHistoryKeys());
     });
   }
 
