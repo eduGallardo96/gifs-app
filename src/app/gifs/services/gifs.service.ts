@@ -1,9 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { environment } from '@environments/environment';
 import { GiphyResponse } from '../interfaces/giphy.interfaces';
 import { Gif } from '../interfaces/gif.interface';
 import { GifMapper } from '../mapper/gif.mapper';
+import { map, Observable, tap } from 'rxjs';
+
+const GIF_KEY = 'gifs';
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +18,16 @@ export class GifsService {
   trendingGifs = signal<Gif[]>([]);
   trendingGifsLoading = signal(true);
 
+  // Señal para almacenar el historial de búsquedas
+  // Señal computada que depende de searchHistory para obtener las claves
+  searchHistory = signal<Record<string, Gif[]>>(this.loadGifsFromLocalStorage());
+  searchHistoryKeys = computed(() => Object.keys(this.searchHistory()));
+
   constructor() {
     this.loadTrendingGifs();
   }
 
-  loadTrendingGifs() {
+  loadTrendingGifs(): void {
     this.http.get<GiphyResponse>(`${environment.giphyUrl}/gifs/trending`, {
       params: {
         api_key: environment.giphyApiKey,
@@ -27,10 +35,45 @@ export class GifsService {
       }
     }).subscribe(response => {
       const gifs: Gif[] = GifMapper.mapGiphyItemsToGifs(response.data);
-      console.log(gifs);
       this.trendingGifs.set(gifs);
       this.trendingGifsLoading.set(false);
     });
+  }
+
+  searchGifs(query: string): Observable<Gif[]> {
+    const normalizedQuery = query.trim().toLowerCase();
+
+    return this.http.get<GiphyResponse>(`${environment.giphyUrl}/gifs/search`, {
+      params: {
+        api_key: environment.giphyApiKey,
+        q: normalizedQuery,
+        limit: '20'
+      }
+    }).pipe(
+      map(({ data }) => data),
+      map((items) => GifMapper.mapGiphyItemsToGifs(items)),
+      tap((gifs) => this.searchHistory.update(history => ({
+        ...history,
+        [normalizedQuery]: gifs
+      })))
+    );
+  }
+
+  getHistoryGifs(query: string): Gif[] {
+    return this.searchHistory()[query] ?? [];
+  }
+
+  // Guardar en localStorage valores de búsquedas
+  saveGifsToLocalStorage = effect( () => {
+    localStorage.setItem(GIF_KEY, JSON.stringify(this.searchHistory()))
+  })
+
+  // Cargar valores de búsquedas de localStorage
+  loadGifsFromLocalStorage() {
+    const gifsFromLocalStorage = localStorage.getItem(GIF_KEY) ?? '[]';
+    const gifs = JSON.parse(gifsFromLocalStorage);
+
+    return gifs;
   }
 
 }

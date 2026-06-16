@@ -1,1 +1,20 @@
-<p>search-page.component works!</p>,
+<h2 class="text-2xl font-bold mt-5">Buscar Gifs</h2>
+<h3 class="text-sm text-gray-500">Escribe el término de búsqueda para encontrar tus gifs favoritos</h3>
+
+<!-- Input de búsqueda (se captura el valor con txtSearch)-->
+<section class="flex flex-col gap-4">
+  <input
+    type="text"
+    placeholder="Buscar gifs..."
+    class="mt-3 border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    (keyup.enter)="onSearch(txtSearch.value)"
+    #txtSearch
+    />
+</section>
+
+<!-- Componente: Lista de gifs (se le envía señal con gifs) -->
+<section class="py-5">
+  <gif-list [gifs]="gifs()"></gif-list>
+</section>
+
+
