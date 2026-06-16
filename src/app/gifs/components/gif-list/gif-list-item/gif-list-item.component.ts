@@ -1,16 +1,11 @@
-import { Component, input, OnInit } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'gif-list-item',
-  templateUrl: './gif-list-item.component.html',
-  styleUrls: ['./gif-list-item.component.css']
+  templateUrl: './gif-list-item.component.html'
 })
-export class GifListItemComponent implements OnInit {
+export class GifListItemComponent {
 
   imageUrl = input.required<string>();
-
-  constructor() { }
-
-  ngOnInit() {}
 
 }
