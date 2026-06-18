@@ -1,4 +1,25 @@
-<!-- Componente: Lista de gifs -->
-<section class="py-5">
+<!-- Componente: Lista de gifs (diseño estándar) -->
+<!-- <section class="py-5">
   <gif-list [gifs]="gifsService.trendingGifs()"></gif-list>
-</section>
+</section> -->
+
+<!-- Diseño Gifs "Masonry" - Arrays de 3 en 3 -->
+<div class="h-screen grid overflow-y-scroll grid-cols-2 md:grid-cols-3 gap-4 pt5"
+  (scroll)="onScroll($event)"
+  #groupDiv>
+
+  @for (group of gifsService.trendingGifGroup(); track $index) {
+    <div class="grid gap-4">
+
+      @for (gif of group; track gif.id) {
+        <div>
+          <img
+            class="h-auto max-w-full rounded-lg object-cover"
+            [src]="gif.url"
+            [alt]="gif.title"
+          />
+        </div>
+      }
+    </div>
+  }
+</div>
